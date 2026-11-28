@@ -35,6 +35,9 @@ struct StrokeSeries {
     /// Face angle against the target line, positive when aimed right.
     var faceDeg: [Double]
     var tracked: [Bool]
+    /// Head centre in working-resolution pixels, for the replay overlay.
+    var xPx: [Double] = []
+    var yPx: [Double] = []
 }
 
 /// Metrics for one stroke. Nil means the value could not be measured from this clip.
@@ -55,6 +58,10 @@ struct StrokeResult {
     var strikeOffsetMm: Double?
     /// False when the toe/heel side had to be assumed because the shaft was not visible.
     var strikeSideKnown = false
+    /// Face angle at the top of the backswing minus the angle at impact.
+    var faceRotationTopDeg: Double?
+    /// Heuristic 0...1 trust per metric (not a statistical interval).
+    var confidence: [String: Double] = [:]
     var series: StrokeSeries?
     var warnings: [String] = []
 

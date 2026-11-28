@@ -86,6 +86,8 @@ class BallTrack:
     first_moved: int | None = None
     impact_time_s: float | None = None
     velocity_px_s: tuple[float, float] | None = None   # image axes, px per second
+    fit_points: int = 0                # detections used in the launch fit
+    fit_rms_px: float = 0.0            # scatter of those detections around the fitted line
     warnings: list[str] | None = None
 
 
@@ -165,6 +167,9 @@ def track_ball(frames: np.ndarray, times: np.ndarray, bg_noball: np.ndarray, bal
         if denom > 0:
             v = (tc[:, None] * (xy - xy.mean(0))).sum(0) / denom
             track.velocity_px_s = (float(v[0]), float(v[1]))
+            track.fit_points = len(pts)
+            fitted = xy.mean(0) + np.outer(tc, v)
+            track.fit_rms_px = float(np.sqrt(np.mean(np.sum((xy - fitted) ** 2, axis=1))))
             speed = float(np.linalg.norm(v))
             # Intersect the fitted ball line with the rest position to get the impact time.
             if speed > 1e-6:

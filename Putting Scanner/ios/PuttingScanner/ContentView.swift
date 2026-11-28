@@ -107,6 +107,17 @@ struct HomeView: View {
                     .font(.footnote)
                 }
 
+                HStack(spacing: 12) {
+                    NavigationLink(destination: SessionsView()) {
+                        Label("Sessions", systemImage: "list.bullet.rectangle").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
+                    NavigationLink(destination: MetronomeView()) {
+                        Label("Metronome", systemImage: "metronome").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
+                }
+
                 Picker("Units", selection: $model.units) {
                     ForEach(UnitPreference.allCases) { Text($0.label).tag($0) }
                 }

@@ -3,13 +3,31 @@ import SwiftUI
 
 struct ResultsView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var store: SessionStore
+    @State private var savedMessage: String?
 
     var body: some View {
         if let r = model.result {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     metricGrid(r)
+                    scoreSection(r)
                     if !r.warnings.isEmpty { warnings(r) }
+                    HStack {
+                        NavigationLink(destination: ReplayView()) {
+                            Label("Replay", systemImage: "play.rectangle").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        Menu {
+                            Button("Save, not scored") { save(r, made: nil) }
+                            Button("Save as made") { save(r, made: true) }
+                            Button("Save as missed") { save(r, made: false) }
+                        } label: {
+                            Label("Save to session", systemImage: "tray.and.arrow.down").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    if let savedMessage { Text(savedMessage).font(.footnote).foregroundStyle(.green) }
                     if let s = r.series {
                         SpeedChart(series: s, units: model.units)
                         PathChart(series: s, units: model.units)
@@ -38,15 +56,51 @@ struct ResultsView: View {
             Tile(title: "BACK", value: u.length(r.backIn), unit: u.lengthUnit)
             Tile(title: "FOLLOW", value: u.length(r.followIn), unit: u.lengthUnit)
             Tile(title: "PUTTER", value: u.speed(r.putterSpeedMph), unit: u.speedUnit)
-            Tile(title: "FACE", value: Fmt.value(r.faceDeg, signed: true), unit: "°", note: "+ aimed right")
-            Tile(title: "PATH", value: Fmt.value(r.pathDeg, signed: true), unit: "°", note: "+ travelling right")
+            Tile(title: "FACE", value: Fmt.value(r.faceDeg, signed: true), unit: "°", note: lowNote(r, "face") ?? "+ aimed right")
+            Tile(title: "PATH", value: Fmt.value(r.pathDeg, signed: true), unit: "°", note: lowNote(r, "path") ?? "+ travelling right")
             Tile(title: "FACE TO PATH", value: Fmt.value(r.faceToPathDeg, signed: true), unit: "°")
-            Tile(title: "BALL DIR.", value: Fmt.value(r.ballDirDeg, signed: true), unit: "°")
+            Tile(title: "BALL DIR.", value: Fmt.value(r.ballDirDeg, signed: true), unit: "°", note: lowNote(r, "ball_dir"))
             Tile(title: "BALL", value: u.speed(r.ballSpeedMph), unit: u.speedUnit)
             Tile(title: "SMASH", value: Fmt.value(r.smashFactor, digits: 2), unit: "")
+            Tile(title: "ROT. TOP", value: Fmt.value(r.faceRotationTopDeg, signed: true), unit: "°",
+                 note: lowNote(r, "face"))
             Tile(title: "STRIKE", value: Fmt.value(r.strikeOffsetMm, signed: true), unit: "mm",
                  note: r.strikeSideKnown ? "+ toe  – heel" : "toe/heel assumed")
         }
+    }
+
+    /// A short note under a tile when the engine has little evidence for that metric.
+    private func lowNote(_ r: StrokeResult, _ key: String) -> String? {
+        guard let c = r.confidence[key], c < 0.5 else { return nil }
+        return "low confidence"
+    }
+
+    private func scoreSection(_ r: StrokeResult) -> some View {
+        let scores = Scoring.score(r)
+        let order = ["tempo", "face", "path", "face_to_path", "strike"]
+        let titles = ["tempo": "Tempo (2:1 target)", "face": "Face at impact", "path": "Path",
+                      "face_to_path": "Face to path", "strike": "Strike"]
+        return GroupBox("Scores") {
+            VStack(spacing: 8) {
+                ForEach(order.filter { scores[$0] != nil }, id: \.self) { key in
+                    let s = scores[key]!
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(titles[key] ?? key).font(.footnote)
+                            Spacer()
+                            Text("\(Int(s.score.rounded())) · \(s.rating)").font(.footnote.monospacedDigit())
+                        }
+                        ProgressView(value: s.score, total: 100)
+                            .tint(s.score >= 65 ? .green : s.score >= 40 ? .yellow : .red)
+                    }
+                }
+            }
+        }
+    }
+
+    private func save(_ r: StrokeResult, made: Bool?) {
+        store.add(Putt(result: r, made: made))
+        savedMessage = "Saved to \(store.current?.name ?? "session")."
     }
 
     private func warnings(_ r: StrokeResult) -> some View {

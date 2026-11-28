@@ -20,11 +20,13 @@ class StrokeSeries:
     along_speed_mph: np.ndarray
     face_deg: np.ndarray      # face angle vs target line, + aimed right
     tracked: np.ndarray       # bool, head found in this frame
+    x_px: np.ndarray | None = None   # head centre in working-resolution pixels (for replay overlays)
+    y_px: np.ndarray | None = None
 
     def to_dict(self) -> dict:
         def clean(a: np.ndarray) -> list:
             return [None if not np.isfinite(v) else round(float(v), 4) for v in a]
-        return {
+        d = {
             "t_s": clean(self.t),
             "along_in": clean(self.along_in),
             "lateral_in": clean(self.lateral_in),
@@ -33,6 +35,10 @@ class StrokeSeries:
             "face_deg": clean(self.face_deg),
             "tracked": [bool(v) for v in self.tracked],
         }
+        if self.x_px is not None and self.y_px is not None:
+            d["x_px"] = clean(self.x_px)
+            d["y_px"] = clean(self.y_px)
+        return d
 
 
 @dataclass
@@ -51,6 +57,8 @@ class StrokeResult:
     ball_speed_mph: float | None = None
     strike_offset_mm: float | None = None        # + toward toe, - toward heel
     strike_side_known: bool = False              # False: toe/heel sign is a guess
+    face_rotation_top_deg: float | None = None   # face angle at the top of the backswing minus at impact
+    confidence: dict = field(default_factory=dict)   # metric name -> 0..1
     series: StrokeSeries | None = None
     warnings: list[str] = field(default_factory=list)
 
@@ -93,6 +101,8 @@ class StrokeResult:
             "smash_factor": r(self.smash_factor),
             "strike_offset_mm": r(self.strike_offset_mm, 1),
             "strike_side_known": self.strike_side_known,
+            "face_rotation_top_deg": r(self.face_rotation_top_deg),
+            "confidence": {k: round(float(v), 2) for k, v in self.confidence.items()},
             "warnings": list(self.warnings),
         }
         if include_series and self.series is not None:

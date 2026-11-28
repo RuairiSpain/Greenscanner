@@ -51,6 +51,7 @@ class Truth:
     putter_speed_mph: float
     ball_speed_mph: float
     strike_offset_mm: float
+    face_rotation_top_deg: float
     ball_xy: tuple[float, float]
     px_per_in: float
 
@@ -196,6 +197,7 @@ def render_stroke(spec: StrokeSpec | None = None) -> tuple[np.ndarray, Truth]:
         putter_speed_mph=float(head_speed * IN_PER_S_TO_MPH),
         ball_speed_mph=float(ball_speed * IN_PER_S_TO_MPH),
         strike_offset_mm=float(spec.strike_offset_in * MM_PER_IN),
+        face_rotation_top_deg=float(-spec.face_rotation_deg_per_in * B),
         ball_xy=(float(ball_px[0]), float(ball_px[1])), px_per_in=ppi,
     )
     return frames, truth

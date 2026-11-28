@@ -16,6 +16,9 @@ struct BallTrack {
     var impactTimeS: Double?
     /// Image axes, pixels per second.
     var velocityPxS: (x: Double, y: Double)?
+    /// Detections used in the launch fit and their scatter around the fitted line.
+    var fitPoints = 0
+    var fitRmsPx = 0.0
     var warnings: [String] = []
 }
 
@@ -213,6 +216,14 @@ enum StrokeDetector {
             if denom > 0 {
                 let v = (x: sx / denom, y: sy / denom)
                 track.velocityPxS = v
+                track.fitPoints = pts.count
+                var sq = 0.0
+                for j in 0..<pts.count {
+                    let tc = t[j] - tMean
+                    let ex = pts[j].p.x - (xMean + tc * v.x), ey = pts[j].p.y - (yMean + tc * v.y)
+                    sq += ex * ex + ey * ey
+                }
+                track.fitRmsPx = (sq / Double(pts.count)).squareRoot()
                 let speed = hypot(v.x, v.y)
                 if speed > 1e-6 {
                     // Distance travelled along the fitted line vs time; its zero crossing is the impact time.

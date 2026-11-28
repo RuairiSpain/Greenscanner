@@ -119,3 +119,68 @@ final class PuttingScannerTests: XCTestCase {
         XCTAssertEqual(back.pixels, f.pixels)
     }
 }
+
+final class FeatureTests: XCTestCase {
+    private func analyse(_ edit: (inout StrokeSpec) -> Void = { _ in }) -> (StrokeResult, StrokeTruth) {
+        var s = StrokeSpec()
+        s.width = 480; s.height = 270; s.pxPerIn = 9; s.faceRotationDegPerIn = 0.5
+        edit(&s)
+        let (frames, truth) = SyntheticStroke.render(s)
+        return (StrokeAnalyzer.analyze(frames: frames, config: AnalysisConfig(fps: s.fps)), truth)
+    }
+
+    func testFaceRotationAtTop() {
+        let (r, _) = analyse()
+        XCTAssertEqual(r.faceRotationTopDeg ?? .nan, -3.65, accuracy: 1.0)
+    }
+
+    func testConfidenceDropsAtLowFrameRate() {
+        let (good, _) = analyse()
+        let (slow, _) = analyse { $0.fps = 30 }
+        XCTAssertGreaterThan(good.confidence["putter_speed"] ?? 0, 0.8)
+        XCTAssertGreaterThan(good.confidence["ball_dir"] ?? 0, 0.8)
+        XCTAssertLessThan(slow.confidence["tempo"] ?? 1, good.confidence["tempo"] ?? 0)
+    }
+
+    func testScoringAndRatings() {
+        XCTAssertEqual(Scoring.rating(90), "Very good")
+        XCTAssertEqual(Scoring.rating(70), "Good")
+        XCTAssertEqual(Scoring.rating(50), "Average")
+        XCTAssertEqual(Scoring.rating(10), "Needs work")
+        var r = StrokeResult(fps: 120)
+        r.faceDeg = 0; r.pathDeg = 0; r.tempoBackS = 0.4; r.tempoDownS = 0.2
+        let s = Scoring.score(r)
+        XCTAssertEqual(s["face"]?.score ?? 0, 100, accuracy: 0.01)
+        XCTAssertEqual(s["tempo"]?.score ?? 0, 100, accuracy: 0.01)
+        r.faceDeg = 3
+        XCTAssertEqual(Scoring.score(r)["face"]?.score ?? -1, 0, accuracy: 0.01)
+    }
+
+    func testSessionStatsAndBands() {
+        var session = Session(name: "t")
+        for (i, face) in [0.0, 1.0, 2.0, 3.0].enumerated() {
+            var r = StrokeResult(fps: 120)
+            r.faceDeg = face
+            session.putts.append(Putt(result: r, made: i % 2 == 0, distanceFt: Double(4 + 4 * i)))
+        }
+        let st = session.stats { $0.faceDeg }
+        XCTAssertEqual(st?.mean ?? .nan, 1.5, accuracy: 1e-9)
+        XCTAssertEqual(st?.trendPerPutt ?? .nan, 1.0, accuracy: 1e-9)
+        XCTAssertEqual(session.makeRate ?? .nan, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(session.makeRateByDistance.first, DistanceBand(label: "≤ 6.6 ft", made: 1, putts: 1))
+        XCTAssertNil(Session.slope([1, 2]))
+    }
+
+    @MainActor
+    func testSessionStorePersists() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sessions-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = SessionStore(url: url)
+        var r = StrokeResult(fps: 120); r.faceDeg = 1.5
+        store.add(Putt(result: r, made: true))
+        let reloaded = SessionStore(url: url)
+        XCTAssertEqual(reloaded.sessions.count, 1)
+        XCTAssertEqual(reloaded.sessions[0].putts.first?.faceDeg, 1.5)
+        XCTAssertEqual(reloaded.sessions[0].putts.first?.made, true)
+    }
+}

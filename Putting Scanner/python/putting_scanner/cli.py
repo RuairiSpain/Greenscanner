@@ -25,10 +25,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--px-per-in", type=float, help="image scale if the ball size should not be used")
     ap.add_argument("--background", help="image of the mat without the putter (improves tracking)")
     ap.add_argument("--max-width", type=int, default=640, help="working resolution (default 640)")
+    ap.add_argument("--overlay", metavar="OUT.mp4", help="write the clip with the putter path drawn on it")
+    ap.add_argument("--session", metavar="FILE.json", help="append this putt to a session file (created if missing)")
+    ap.add_argument("--made", action="store_true", help="with --session: the putt was holed")
+    ap.add_argument("--missed", action="store_true", help="with --session: the putt was missed")
+    ap.add_argument("--distance-ft", type=float, help="with --session: putt distance in feet")
+    ap.add_argument("--tag", help="with --session: free label, e.g. the putter used")
+    ap.add_argument("--summary", metavar="FILE.json", help="print the summary of a session file and exit")
     ap.add_argument("--json", help="write the full result, including time series, to this file")
     ap.add_argument("--csv", help="write the per-frame series to this file")
     args = ap.parse_args(argv)
 
+    if args.summary:
+        from .session import Session, summary_text
+        print(summary_text(Session.load(args.summary)))
+        return 0
     if args.render_demo:
         from .synth import StrokeSpec, render_stroke
         from .video import write_rgb
@@ -58,6 +69,19 @@ def main(argv: list[str] | None = None) -> int:
         ball=tuple(args.ball) if args.ball else None, px_per_in=args.px_per_in, background=background)
     res = analyze_frames(frames, cfg)
     print(summary(res))
+    if args.overlay:
+        from .report import render_overlay
+        from .video import write_rgb
+        write_rgb(args.overlay, render_overlay(frames, res), fps)
+    if args.session:
+        import os
+        from .session import Session
+        sess = Session.load(args.session) if os.path.exists(args.session) else Session(name=os.path.basename(args.session))
+        sess.handed = "left" if args.left_handed else "right"
+        sess.add(res, made=True if args.made else False if args.missed else None,
+                 distance_ft=args.distance_ft, tag=args.tag)
+        sess.save(args.session)
+        print(f"\nsession {args.session}: {len(sess.putts)} putts")
     if args.json:
         with open(args.json, "w") as f:
             json.dump(res.to_dict(), f, indent=1)

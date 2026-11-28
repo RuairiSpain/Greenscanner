@@ -23,8 +23,17 @@ All values come from the frames. Positive angles mean "to the right of the targe
 | Ball direction, ball speed | Fitted from the first frames after the ball leaves |
 | Smash factor | Ball speed divided by putter speed |
 | Strike position | Where on the face the ball was hit, in mm, positive toward the toe |
+| Face rotation at top | Face angle at the top of the backswing minus the angle at impact |
 | Tempo | Backswing time and downswing time (top of backswing to impact), in seconds |
 | Back / follow | Distance the head travels back from, and forward past, its position at impact, measured along the target line |
+
+## Beyond a single stroke
+
+- **Confidence.** Every metric carries a 0 to 1 heuristic confidence from how much evidence was seen: head frames around impact, ball detections and their scatter, frame rate. Low values are flagged on the tile. It is not a statistical interval.
+- **Scores.** Tempo (against a 2:1 target), face, path, face-to-path and strike are scored 0 to 100 with a rating word. Targets are configurable (`Targets`) and are starting points, not tour data.
+- **Sessions.** Save putts to a session (made, missed, distance) and see per-metric mean, spread, min/max and trend per putt, a dot plot per metric, and make rate by distance. The CLI takes `--session file.json [--made|--missed] [--distance-ft N]` and `--summary file.json`; the app keeps sessions in a JSON file on the device.
+- **Replay.** The app plays the clip at 0.1x to 1x with the head path drawn on it; the CLI writes the same with `--overlay out.mp4`.
+- **Metronome.** The app clicks start, top and impact with an adjustable backswing:downswing ratio. It uses system sounds, so there is some latency.
 
 ## How it works
 

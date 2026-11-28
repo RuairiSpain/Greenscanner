@@ -172,6 +172,10 @@ def analyze_frames(frames: np.ndarray, cfg: AnalysisConfig) -> StrokeResult:
     face = np.where(np.isfinite(face), (face - med + 180) % 360 - 180 + med, face)
     fi, _ = local_fit(times, face, t_i, path_half_s, order=1)
     result.face_deg = None if np.isnan(fi) else float(fi)
+    if t_top is not None and result.face_deg is not None:
+        ft, _ = local_fit(times, face, t_top, path_half_s, order=1)
+        if not np.isnan(ft):
+            result.face_rotation_top_deg = float(ft - result.face_deg)
 
     # --- ball direction and speed ------------------------------------------------------
     if btrack.velocity_px_s is not None:
@@ -219,10 +223,13 @@ def analyze_frames(frames: np.ndarray, cfg: AnalysisConfig) -> StrokeResult:
     if pre_idx.size and np.isfinite(along_rel[pre_idx[0]]) and abs(along_rel[pre_idx[0]]) > 0.8 * (result.back_in or 0) and (result.back_in or 0) > 1:
         warnings.append("putter starts the clip already near the top of the backswing; back length may be short")
 
+    cx_all = np.array([h.cx if h else np.nan for h in heads])
+    cy_all = np.array([h.cy if h else np.nan for h in heads])
     result.series = StrokeSeries(
         t=times - t_i, along_in=along_rel, lateral_in=lateral_rel,
         speed_mph=speed * IN_PER_S_TO_MPH, along_speed_mph=vu * IN_PER_S_TO_MPH,
-        face_deg=face, tracked=found)
+        face_deg=face, tracked=found, x_px=cx_all, y_px=cy_all)
+    result.confidence = _confidence(result, cfg, times, t_i, found, btrack)
     return result
 
 
@@ -257,3 +264,29 @@ def _backswing_start(times: np.ndarray, vu: np.ndarray, t_top: float, frac: floa
     t0, t1 = times[idx[j]], times[idx[j + 1]]
     s0, s1 = sp[j], sp[j + 1]
     return float(t0 + (thr - s0) / (s1 - s0) * (t1 - t0)) if s1 != s0 else float(t0)
+
+
+def _confidence(res: StrokeResult, cfg: AnalysisConfig, times: np.ndarray, t_i: float,
+                found: np.ndarray, btrack) -> dict:
+    """Heuristic 0..1 trust in each metric. Not a statistical interval: it combines how much of the
+    evidence was actually seen (head frames near impact, ball detections, frame rate)."""
+    near = np.abs(times - t_i) <= 0.15
+    coverage = float(found[near].mean()) if near.any() else 0.0
+    fps_factor = float(min(1.0, cfg.fps / 120.0))
+    # Ball: needs about 8 detections with sub-pixel scatter.
+    pts = min(1.0, btrack.fit_points / 8.0)
+    scatter = 1.0 / (1.0 + btrack.fit_rms_px / 1.0)
+    ball = pts * scatter if btrack.velocity_px_s is not None else 0.0
+    launch = btrack.first_moved is not None
+    conf = {
+        "impact_time": min(1.0, 0.4 + 0.6 * fps_factor) * (1.0 if launch else 0.4),
+        "putter_speed": coverage * (0.6 + 0.4 * fps_factor) * (1.0 if launch else 0.5),
+        "path": coverage * (0.5 + 0.5 * fps_factor) * (1.0 if launch else 0.5),
+        "face": coverage * (0.7 + 0.3 * fps_factor) * (1.0 if launch else 0.5),
+        "ball_dir": ball,
+        "ball_speed": ball * (0.6 + 0.4 * fps_factor),
+        "strike": coverage * (1.0 if res.strike_side_known else 0.5) * (1.0 if launch else 0.5),
+        "tempo": (0.9 if res.tempo_back_s is not None and res.tempo_down_s is not None else 0.0) * (0.5 + 0.5 * fps_factor),
+        "length": coverage if res.back_in is not None else 0.0,
+    }
+    return {k: float(min(1.0, max(0.0, v))) for k, v in conf.items()}

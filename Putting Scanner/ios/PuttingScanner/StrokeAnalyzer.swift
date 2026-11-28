@@ -231,6 +231,10 @@ enum StrokeAnalyzer {
             face[j] = d - 180 + med
         }
         result.faceDeg = localFit(t: times, y: face, tc: tImpact, half: pathHalf, order: 1)?.value
+        if let tTop, let fImpact = result.faceDeg,
+           let fTop = localFit(t: times, y: face, tc: tTop, half: pathHalf, order: 1)?.value {
+            result.faceRotationTopDeg = fTop - fImpact
+        }
 
         // Ball direction and speed.
         if let bv = btrack.velocityPxS {
@@ -285,8 +289,38 @@ enum StrokeAnalyzer {
         result.series = StrokeSeries(
             t: times.map { $0 - tImpact }, alongIn: alongRel, lateralIn: lateralRel,
             speedMph: speed.map { $0 * inchesPerSecondToMph }, alongSpeedMph: vu.map { $0 * inchesPerSecondToMph },
-            faceDeg: face, tracked: found)
+            faceDeg: face, tracked: found, xPx: cx, yPx: cy)
+        result.confidence = confidence(result, fps: cfg.fps, times: times, impact: tImpact, found: found, ball: btrack)
         return result
+    }
+
+    /// Heuristic 0...1 trust in each metric, from how much evidence was actually seen
+    /// (head frames near impact, ball detections, frame rate). Not a statistical interval.
+    static func confidence(_ r: StrokeResult, fps: Double, times: [Double], impact: Double,
+                           found: [Bool], ball: BallTrack) -> [String: Double] {
+        var nearCount = 0, nearFound = 0
+        for i in 0..<times.count where abs(times[i] - impact) <= 0.15 {
+            nearCount += 1
+            if found[i] { nearFound += 1 }
+        }
+        let coverage = nearCount > 0 ? Double(nearFound) / Double(nearCount) : 0
+        let fpsFactor = min(1, fps / 120)
+        let launch = ball.firstMoved != nil
+        let ballQ = ball.velocityPxS == nil ? 0 : min(1, Double(ball.fitPoints) / 8) / (1 + ball.fitRmsPx)
+        let l = launch ? 1.0 : 0.5
+        var c: [String: Double] = [
+            "impact_time": min(1, 0.4 + 0.6 * fpsFactor) * (launch ? 1 : 0.4),
+            "putter_speed": coverage * (0.6 + 0.4 * fpsFactor) * l,
+            "path": coverage * (0.5 + 0.5 * fpsFactor) * l,
+            "face": coverage * (0.7 + 0.3 * fpsFactor) * l,
+            "ball_dir": ballQ,
+            "ball_speed": ballQ * (0.6 + 0.4 * fpsFactor),
+            "strike": coverage * (r.strikeSideKnown ? 1 : 0.5) * l,
+            "tempo": (r.tempoBackS != nil && r.tempoDownS != nil ? 0.9 : 0) * (0.5 + 0.5 * fpsFactor),
+            "length": r.backIn != nil ? coverage : 0,
+        ]
+        for (k, v) in c { c[k] = min(1, max(0, v)) }
+        return c
     }
 
     /// Last time before impact at which the along-line velocity goes from negative to positive.
