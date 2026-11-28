@@ -1,0 +1,36 @@
+name: Putting Scanner
+on:
+  push:
+    branches: [main]
+    paths: ["Putting Scanner/**", ".github/workflows/putting-scanner.yml"]
+  pull_request:
+    paths: ["Putting Scanner/**", ".github/workflows/putting-scanner.yml"]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Putting Scanner/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pillow pytest
+      - run: python -m pytest -q
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: Putting Scanner/ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project file is up to date
+        run: |
+          python3 generate_xcodeproj.py
+          git diff --exit-code -- PuttingScanner.xcodeproj
+      - name: Build and test
+        run: |
+          xcodebuild test -project PuttingScanner.xcodeproj -scheme PuttingScanner \
+            -destination 'platform=iOS Simulator,name=iPhone 15' \
+            CODE_SIGNING_ALLOWED=NO | tail -n 60
