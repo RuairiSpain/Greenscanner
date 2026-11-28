@@ -2,6 +2,8 @@
 
 GreenSight is an original iPhone AR putting-green reader implemented in SwiftUI, ARKit, RealityKit and Vision. It contains no GreenScanner, ProSide or OnePutt source code, assets, branding or reverse-engineered private interfaces.
 
+See also [Putting Scanner](Putting%20Scanner/README.md), a separate tool that measures the putting stroke itself from top-down video.
+
 ## Included feature set
 
 - LiDAR scene-depth capture with ARKit gravity-aligned world tracking.

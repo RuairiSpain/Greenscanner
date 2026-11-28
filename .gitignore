@@ -3,3 +3,7 @@ DerivedData/
 *.xcuserstate
 xcuserdata/
 .DS_Store
+
+# Putting Scanner
+__pycache__/
+.pytest_cache/

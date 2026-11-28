@@ -1,0 +1,307 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		F94F518DA5CD962F3ABC700B = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel.swift"; sourceTree = "<group>";
+		};
+		AD26ACD1B83503FCBA0EDC13 = {
+			isa = PBXBuildFile; fileRef = F94F518DA5CD962F3ABC700B /* AppModel.swift */;
+		};
+		E7801B951977EB4644DB31E3 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraRecorder.swift"; sourceTree = "<group>";
+		};
+		C6BFBB732D3D63EE8616B496 = {
+			isa = PBXBuildFile; fileRef = E7801B951977EB4644DB31E3 /* CameraRecorder.swift */;
+		};
+		E318F97CD141173A5B2B6FF0 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView.swift"; sourceTree = "<group>";
+		};
+		A0F9D8857DF4A2ED51CF5CBE = {
+			isa = PBXBuildFile; fileRef = E318F97CD141173A5B2B6FF0 /* ContentView.swift */;
+		};
+		2B71718467B698BC0A00FEAA = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GrayFrame+Image.swift"; sourceTree = "<group>";
+		};
+		D67D2518EBF1B430B1A13C10 = {
+			isa = PBXBuildFile; fileRef = 2B71718467B698BC0A00FEAA /* GrayFrame+Image.swift */;
+		};
+		6DFA60482933C15A553E6136 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageOps.swift"; sourceTree = "<group>";
+		};
+		A027FAF271A6C3E1E8D8663C = {
+			isa = PBXBuildFile; fileRef = 6DFA60482933C15A553E6136 /* ImageOps.swift */;
+		};
+		476AB9059792941BB86F6820 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PuttingScannerApp.swift"; sourceTree = "<group>";
+		};
+		76B40A5DBC0533DE9A98C3ED = {
+			isa = PBXBuildFile; fileRef = 476AB9059792941BB86F6820 /* PuttingScannerApp.swift */;
+		};
+		0F345A85FD2A8EBC6858EDFA = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ResultsView.swift"; sourceTree = "<group>";
+		};
+		C96738B36151CB49DAC0D82F = {
+			isa = PBXBuildFile; fileRef = 0F345A85FD2A8EBC6858EDFA /* ResultsView.swift */;
+		};
+		D30C6873517210FBDF4B6D46 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SetupView.swift"; sourceTree = "<group>";
+		};
+		38AC992255A63B453E3E9320 = {
+			isa = PBXBuildFile; fileRef = D30C6873517210FBDF4B6D46 /* SetupView.swift */;
+		};
+		DC44CCCAD5AE077425EC4942 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StrokeAnalyzer.swift"; sourceTree = "<group>";
+		};
+		0CDF3D87656C82ABCDE3B928 = {
+			isa = PBXBuildFile; fileRef = DC44CCCAD5AE077425EC4942 /* StrokeAnalyzer.swift */;
+		};
+		594A2346101C56B6D2E3E774 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StrokeDetector.swift"; sourceTree = "<group>";
+		};
+		1F8479632A303B4C0C5B33A4 = {
+			isa = PBXBuildFile; fileRef = 594A2346101C56B6D2E3E774 /* StrokeDetector.swift */;
+		};
+		2FD518590FC27076675F01C9 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StrokeModels.swift"; sourceTree = "<group>";
+		};
+		AC622EF70EFE72AC9A6CC498 = {
+			isa = PBXBuildFile; fileRef = 2FD518590FC27076675F01C9 /* StrokeModels.swift */;
+		};
+		6178582A0F312DA7EF32EAF0 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SyntheticStroke.swift"; sourceTree = "<group>";
+		};
+		4FAE5AD9879A3A052604C7BB = {
+			isa = PBXBuildFile; fileRef = 6178582A0F312DA7EF32EAF0 /* SyntheticStroke.swift */;
+		};
+		093A8073FE3F7DD4261EA74D = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoFrameReader.swift"; sourceTree = "<group>";
+		};
+		C91FCA39047093A4176C78DB = {
+			isa = PBXBuildFile; fileRef = 093A8073FE3F7DD4261EA74D /* VideoFrameReader.swift */;
+		};
+		E0CB265FC0077B0D13941BAD = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PuttingScannerTests.swift"; sourceTree = "<group>";
+		};
+		7DA07B5A7FB8DDF69AFAFD02 = {
+			isa = PBXBuildFile; fileRef = E0CB265FC0077B0D13941BAD /* PuttingScannerTests.swift */;
+		};
+		0331FDD4484433E6B8D976EE = {
+			isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>";
+		};
+		F7BD0C387906262B552D1CC6 = {
+			isa = PBXBuildFile; fileRef = 0331FDD4484433E6B8D976EE /* Assets.xcassets */;
+		};
+		A013FB0A796D50416D08C861 = {
+			isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";
+		};
+		6CC5C2F9845C596CC4634742 = {
+			explicitFileType = wrapper.application; includeInIndex = 0; isa = PBXFileReference; path = PuttingScanner.app; sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		615A010D1FF92C5D9BD41050 = {
+			explicitFileType = wrapper.cfbundle; includeInIndex = 0; isa = PBXFileReference; path = PuttingScannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A7E8C8C4D6725749A08C237A = {
+			isa = PBXGroup;
+			children = (
+				F94F518DA5CD962F3ABC700B /* AppModel.swift */,
+				E7801B951977EB4644DB31E3 /* CameraRecorder.swift */,
+				E318F97CD141173A5B2B6FF0 /* ContentView.swift */,
+				2B71718467B698BC0A00FEAA /* GrayFrame+Image.swift */,
+				6DFA60482933C15A553E6136 /* ImageOps.swift */,
+				476AB9059792941BB86F6820 /* PuttingScannerApp.swift */,
+				0F345A85FD2A8EBC6858EDFA /* ResultsView.swift */,
+				D30C6873517210FBDF4B6D46 /* SetupView.swift */,
+				DC44CCCAD5AE077425EC4942 /* StrokeAnalyzer.swift */,
+				594A2346101C56B6D2E3E774 /* StrokeDetector.swift */,
+				2FD518590FC27076675F01C9 /* StrokeModels.swift */,
+				6178582A0F312DA7EF32EAF0 /* SyntheticStroke.swift */,
+				093A8073FE3F7DD4261EA74D /* VideoFrameReader.swift */,
+				0331FDD4484433E6B8D976EE /* Assets.xcassets */,
+				A013FB0A796D50416D08C861 /* Info.plist */,
+			);
+			path = PuttingScanner; sourceTree = "<group>";
+		};
+		FD702B67D745B5C97E4439A0 = {
+			isa = PBXGroup;
+			children = (
+				E0CB265FC0077B0D13941BAD /* PuttingScannerTests.swift */,
+			);
+			path = PuttingScannerTests; sourceTree = "<group>";
+		};
+		66E43CE615F4F07021C43186 = {
+			isa = PBXGroup; children = ( 6CC5C2F9845C596CC4634742 /* PuttingScanner.app */, 615A010D1FF92C5D9BD41050 /* PuttingScannerTests.xctest */, ); name = Products; sourceTree = "<group>";
+		};
+		80A3F43CB85CDBDE7AE11CD1 = {
+			isa = PBXGroup; children = ( A7E8C8C4D6725749A08C237A /* PuttingScanner */, FD702B67D745B5C97E4439A0 /* PuttingScannerTests */, 66E43CE615F4F07021C43186 /* Products */, ); sourceTree = "<group>";
+		};
+		9698C1537C65A9AF523A22CE = {
+			isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+				AD26ACD1B83503FCBA0EDC13 /* AppModel.swift in Sources */,
+				C6BFBB732D3D63EE8616B496 /* CameraRecorder.swift in Sources */,
+				A0F9D8857DF4A2ED51CF5CBE /* ContentView.swift in Sources */,
+				D67D2518EBF1B430B1A13C10 /* GrayFrame+Image.swift in Sources */,
+				A027FAF271A6C3E1E8D8663C /* ImageOps.swift in Sources */,
+				76B40A5DBC0533DE9A98C3ED /* PuttingScannerApp.swift in Sources */,
+				C96738B36151CB49DAC0D82F /* ResultsView.swift in Sources */,
+				38AC992255A63B453E3E9320 /* SetupView.swift in Sources */,
+				0CDF3D87656C82ABCDE3B928 /* StrokeAnalyzer.swift in Sources */,
+				1F8479632A303B4C0C5B33A4 /* StrokeDetector.swift in Sources */,
+				AC622EF70EFE72AC9A6CC498 /* StrokeModels.swift in Sources */,
+				4FAE5AD9879A3A052604C7BB /* SyntheticStroke.swift in Sources */,
+				C91FCA39047093A4176C78DB /* VideoFrameReader.swift in Sources */,
+			); runOnlyForDeploymentPostprocessing = 0;
+		};
+		D761A6BDBC738BB53B2A6091 = {
+			isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+				7DA07B5A7FB8DDF69AFAFD02 /* PuttingScannerTests.swift in Sources */,
+			); runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCD5AEBE92CB87B28806E675 = {
+			isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;
+		};
+		58AF5738A886437CF84181A9 = {
+			isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;
+		};
+		9E4DB05E7453CA40239C9776 = {
+			isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ( F7BD0C387906262B552D1CC6 /* Assets.xcassets in Resources */, ); runOnlyForDeploymentPostprocessing = 0;
+		};
+		4744347053142EFC17A5D49A = {
+			isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D88BB2FE3A69ACC7C9398BE = {
+			isa = PBXContainerItemProxy; containerPortal = 03FFD7C3F5A680B756F783B7 /* Project object */; proxyType = 1; remoteGlobalIDString = 52BDAC2BF3E6090D984801E9; remoteInfo = PuttingScanner;
+		};
+		2FC61937EF9A69C07FAA8FE0 = {
+			isa = PBXTargetDependency; target = 52BDAC2BF3E6090D984801E9 /* PuttingScanner */; targetProxy = 1D88BB2FE3A69ACC7C9398BE /* PBXContainerItemProxy */;
+		};
+		52BDAC2BF3E6090D984801E9 = {
+			isa = PBXNativeTarget; buildConfigurationList = 825E3091A420FFD387DF8EBC /* Build configuration list for PBXNativeTarget "PuttingScanner" */; buildPhases = ( 9698C1537C65A9AF523A22CE /* Sources */, BCD5AEBE92CB87B28806E675 /* Frameworks */, 9E4DB05E7453CA40239C9776 /* Resources */, ); buildRules = (); dependencies = (); name = PuttingScanner; productName = PuttingScanner; productReference = 6CC5C2F9845C596CC4634742 /* PuttingScanner.app */; productType = "com.apple.product-type.application";
+		};
+		2ADBD1453D36430D311EB665 = {
+			isa = PBXNativeTarget; buildConfigurationList = 6157AF2760CD966BE6CEDC11 /* Build configuration list for PBXNativeTarget "PuttingScannerTests" */; buildPhases = ( D761A6BDBC738BB53B2A6091 /* Sources */, 58AF5738A886437CF84181A9 /* Frameworks */, 4744347053142EFC17A5D49A /* Resources */, ); buildRules = (); dependencies = ( 2FC61937EF9A69C07FAA8FE0 /* PBXTargetDependency */, ); name = PuttingScannerTests; productName = PuttingScannerTests; productReference = 615A010D1FF92C5D9BD41050 /* PuttingScannerTests.xctest */; productType = "com.apple.product-type.bundle.unit-test";
+		};
+		03FFD7C3F5A680B756F783B7 = {
+			isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = { 52BDAC2BF3E6090D984801E9 = { CreatedOnToolsVersion = 16.0; }; 2ADBD1453D36430D311EB665 = { CreatedOnToolsVersion = 16.0; TestTargetID = 52BDAC2BF3E6090D984801E9; }; }; }; buildConfigurationList = CCFA515A500DE084C0A65B25 /* Build configuration list for PBXProject "PuttingScanner" */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = ( en, Base, ); mainGroup = 80A3F43CB85CDBDE7AE11CD1; productRefGroup = 66E43CE615F4F07021C43186 /* Products */; projectDirPath = ""; projectRoot = ""; targets = ( 52BDAC2BF3E6090D984801E9 /* PuttingScanner */, 2ADBD1453D36430D311EB665 /* PuttingScannerTests */, );
+		};
+		1F72D82508BDEEBB3C5D1C65 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				SWIFT_VERSION = 5.0;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		542A057EFF76D954CF9E251B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				SWIFT_VERSION = 5.0;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		172CA248B2C43E451E49E6AF = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "PuttingScanner/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.PuttingScanner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		611E1D959CD160C85CB06FDA = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "PuttingScanner/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.PuttingScanner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		412D463EB78712249C461353 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.PuttingScannerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PuttingScanner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PuttingScanner";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		570502A8F14252E7B3B35285 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.PuttingScannerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PuttingScanner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PuttingScanner";
+			};
+			name = Release;
+		};
+		CCFA515A500DE084C0A65B25 = {
+			isa = XCConfigurationList; buildConfigurations = ( 1F72D82508BDEEBB3C5D1C65 /* Debug */, 542A057EFF76D954CF9E251B /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;
+		};
+		825E3091A420FFD387DF8EBC = {
+			isa = XCConfigurationList; buildConfigurations = ( 172CA248B2C43E451E49E6AF /* Debug */, 611E1D959CD160C85CB06FDA /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;
+		};
+		6157AF2760CD966BE6CEDC11 = {
+			isa = XCConfigurationList; buildConfigurations = ( 412D463EB78712249C461353 /* Debug */, 570502A8F14252E7B3B35285 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 03FFD7C3F5A680B756F783B7 /* Project object */;
+}
