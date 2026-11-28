@@ -46,7 +46,10 @@ struct StrokeResult {
     var pxPerIn = Double.nan
     var impactTimeS: Double?
     var tempoBackS: Double?
+    /// Top of backswing to impact.
     var tempoDownS: Double?
+    /// Top of backswing to the end of the follow-through.
+    var tempoForwardS: Double?
     var backIn: Double?
     var followIn: Double?
     var faceDeg: Double?
@@ -65,7 +68,14 @@ struct StrokeResult {
     var series: StrokeSeries?
     var warnings: [String] = []
 
+    /// Backswing time divided by forward-swing time (top to end of follow-through), as PuttMotion shows it.
     var tempoRatio: Double? {
+        guard let b = tempoBackS, let f = tempoForwardS, f > 0 else { return nil }
+        return b / f
+    }
+
+    /// Backswing time divided by downswing time to impact: the 2:1 rhythm ratio coaches talk about.
+    var backswingRatio: Double? {
         guard let b = tempoBackS, let d = tempoDownS, d > 0 else { return nil }
         return b / d
     }

@@ -45,6 +45,7 @@ class Truth:
     follow_in: float
     tempo_back_s: float
     tempo_down_s: float
+    tempo_forward_s: float
     face_deg: float
     path_deg: float
     ball_dir_deg: float
@@ -193,6 +194,7 @@ def render_stroke(spec: StrokeSpec | None = None) -> tuple[np.ndarray, Truth]:
         impact_time_s=float(t_imp - times[0]),
         back_in=B, follow_in=F,
         tempo_back_s=spec.t_back, tempo_down_s=spec.t_down,
+        tempo_forward_s=float(T * (1 - np.arcsin(0.08) / np.pi)),
         face_deg=f_i, path_deg=spec.path_deg, ball_dir_deg=float(beta),
         putter_speed_mph=float(head_speed * IN_PER_S_TO_MPH),
         ball_speed_mph=float(ball_speed * IN_PER_S_TO_MPH),

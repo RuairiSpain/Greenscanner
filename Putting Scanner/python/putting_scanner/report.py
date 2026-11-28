@@ -7,7 +7,7 @@ import io
 import numpy as np
 
 from .models import StrokeResult
-from .scoring import score_stroke
+from .scoring import Targets, score_stroke
 
 
 def _fmt(v, unit: str = "", digits: int = 1, signed: bool = False) -> str:
@@ -16,10 +16,12 @@ def _fmt(v, unit: str = "", digits: int = 1, signed: bool = False) -> str:
     return f"{v:+.{digits}f}{unit}" if signed else f"{v:.{digits}f}{unit}"
 
 
-def summary(res: StrokeResult) -> str:
+def summary(res: StrokeResult, targets: Targets | None = None) -> str:
     rows = [
-        ("Tempo (back/down)", f"{_fmt(res.tempo_back_s, '', 2)} / {_fmt(res.tempo_down_s, '', 2)} s"
-         + (f"   ratio {res.tempo_ratio:.2f}:1" if res.tempo_ratio else "")),
+        ("Tempo (back / forward)", f"{_fmt(res.tempo_back_s, '', 2)} / {_fmt(res.tempo_forward_s, '', 2)} s"
+         + (f"   ratio {res.tempo_ratio:.2f}" if res.tempo_ratio else "")),
+        ("Backswing : downswing", f"{_fmt(res.tempo_back_s, '', 2)} / {_fmt(res.tempo_down_s, '', 2)} s"
+         + (f"   {res.backswing_ratio:.2f} : 1" if res.backswing_ratio else "")),
         ("Backswing length", _fmt(res.back_in, " in")),
         ("Follow-through length", _fmt(res.follow_in, " in")),
         ("Putter speed at impact", _fmt(res.putter_speed_mph, " mph")),
@@ -35,7 +37,7 @@ def summary(res: StrokeResult) -> str:
     ]
     width = max(len(k) for k, _ in rows)
     lines = [f"{k:<{width}}  {v}" for k, v in rows]
-    scores = score_stroke(res)
+    scores = score_stroke(res, targets)
     if scores:
         lines.append("")
         lines.append("Scores: " + ", ".join(f"{k.replace('_', ' ')} {v['score']:.0f} ({v['rating']})" for k, v in scores.items()))

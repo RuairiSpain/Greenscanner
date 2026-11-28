@@ -279,6 +279,11 @@ enum StrokeAnalyzer {
             } else {
                 result.warnings.append("start of the backswing is not visible, tempo is not available")
             }
+            if let tEnd = followEnd(times: times, vu: vu, impact: tImpact) {
+                result.tempoForwardS = tEnd - tTop
+            } else {
+                result.warnings.append("the follow-through is not fully visible, forward time is not available")
+            }
         } else {
             result.warnings.append("could not find the top of the backswing")
         }
@@ -317,6 +322,7 @@ enum StrokeAnalyzer {
             "ball_speed": ballQ * (0.6 + 0.4 * fpsFactor),
             "strike": coverage * (r.strikeSideKnown ? 1 : 0.5) * l,
             "tempo": (r.tempoBackS != nil && r.tempoDownS != nil ? 0.9 : 0) * (0.5 + 0.5 * fpsFactor),
+            "tempo_forward": (r.tempoForwardS != nil ? 0.8 : 0) * (0.5 + 0.5 * fpsFactor),
             "length": r.backIn != nil ? coverage : 0,
         ]
         for (k, v) in c { c[k] = min(1, max(0, v)) }
@@ -332,6 +338,26 @@ enum StrokeAnalyzer {
                 return times[j - 1] + f * (times[j] - times[j - 1])
             }
             j -= 1
+        }
+        return nil
+    }
+
+    /// End of the follow-through: after the forward speed peak, when speed falls below `frac` of that peak.
+    /// Nil if the head is still moving at the last tracked frame.
+    static func followEnd(times: [Double], vu: [Double], impact: Double, frac: Double = 0.08) -> Double? {
+        let idx = (0..<times.count).filter { times[$0] >= impact && vu[$0].isFinite }
+        guard idx.count >= 4 else { return nil }
+        let sp = idx.map { abs(vu[$0]) }
+        guard let peak = sp.max(), let k = sp.firstIndex(of: peak) else { return nil }
+        let thr = frac * peak
+        var j = k + 1
+        while j < idx.count {
+            if sp[j] < thr {
+                let t0 = times[idx[j - 1]], t1 = times[idx[j]]
+                let s0 = sp[j - 1], s1 = sp[j]
+                return s0 != s1 ? t0 + (s0 - thr) / (s0 - s1) * (t1 - t0) : t1
+            }
+            j += 1
         }
         return nil
     }

@@ -76,6 +76,12 @@
 		50B606C248104A97100094D4 = {
 			isa = PBXBuildFile; fileRef = 92AAC8AF376292626ED4F095 /* SessionsView.swift */;
 		};
+		5F8B8A2FFD82788A25FF6D44 = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>";
+		};
+		788A122D205D178BF52066A3 = {
+			isa = PBXBuildFile; fileRef = 5F8B8A2FFD82788A25FF6D44 /* SettingsView.swift */;
+		};
 		D30C6873517210FBDF4B6D46 = {
 			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SetupView.swift"; sourceTree = "<group>";
 		};
@@ -105,6 +111,12 @@
 		};
 		4FAE5AD9879A3A052604C7BB = {
 			isa = PBXBuildFile; fileRef = 6178582A0F312DA7EF32EAF0 /* SyntheticStroke.swift */;
+		};
+		C46BC5E2169CE54988558DEC = {
+			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TargetsStore.swift"; sourceTree = "<group>";
+		};
+		2C3368515A805F3C844A23DC = {
+			isa = PBXBuildFile; fileRef = C46BC5E2169CE54988558DEC /* TargetsStore.swift */;
 		};
 		093A8073FE3F7DD4261EA74D = {
 			isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoFrameReader.swift"; sourceTree = "<group>";
@@ -148,11 +160,13 @@
 				13BEE231DBD3C26DDF098057 /* Scoring.swift */,
 				54CF7F8FA5C6089D99078562 /* Session.swift */,
 				92AAC8AF376292626ED4F095 /* SessionsView.swift */,
+				5F8B8A2FFD82788A25FF6D44 /* SettingsView.swift */,
 				D30C6873517210FBDF4B6D46 /* SetupView.swift */,
 				DC44CCCAD5AE077425EC4942 /* StrokeAnalyzer.swift */,
 				594A2346101C56B6D2E3E774 /* StrokeDetector.swift */,
 				2FD518590FC27076675F01C9 /* StrokeModels.swift */,
 				6178582A0F312DA7EF32EAF0 /* SyntheticStroke.swift */,
+				C46BC5E2169CE54988558DEC /* TargetsStore.swift */,
 				093A8073FE3F7DD4261EA74D /* VideoFrameReader.swift */,
 				0331FDD4484433E6B8D976EE /* Assets.xcassets */,
 				A013FB0A796D50416D08C861 /* Info.plist */,
@@ -186,11 +200,13 @@
 				3603E2563AF2FE097F42D08B /* Scoring.swift in Sources */,
 				4160421A9CF1968EF7B4632C /* Session.swift in Sources */,
 				50B606C248104A97100094D4 /* SessionsView.swift in Sources */,
+				788A122D205D178BF52066A3 /* SettingsView.swift in Sources */,
 				38AC992255A63B453E3E9320 /* SetupView.swift in Sources */,
 				0CDF3D87656C82ABCDE3B928 /* StrokeAnalyzer.swift in Sources */,
 				1F8479632A303B4C0C5B33A4 /* StrokeDetector.swift in Sources */,
 				AC622EF70EFE72AC9A6CC498 /* StrokeModels.swift in Sources */,
 				4FAE5AD9879A3A052604C7BB /* SyntheticStroke.swift in Sources */,
+				2C3368515A805F3C844A23DC /* TargetsStore.swift in Sources */,
 				C91FCA39047093A4176C78DB /* VideoFrameReader.swift in Sources */,
 			); runOnlyForDeploymentPostprocessing = 0;
 		};

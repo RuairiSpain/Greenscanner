@@ -218,6 +218,11 @@ def analyze_frames(frames: np.ndarray, cfg: AnalysisConfig) -> StrokeResult:
             warnings.append("start of the backswing is not visible, tempo is not available")
         else:
             result.tempo_back_s = float(t_top - t_start)
+        t_end = _follow_end(times, vu, t_i, found)
+        if t_end is not None:
+            result.tempo_forward_s = float(t_end - t_top)
+        else:
+            warnings.append("the follow-through is not fully visible, forward time is not available")
     else:
         warnings.append("could not find the top of the backswing")
     if pre_idx.size and np.isfinite(along_rel[pre_idx[0]]) and abs(along_rel[pre_idx[0]]) > 0.8 * (result.back_in or 0) and (result.back_in or 0) > 1:
@@ -240,6 +245,25 @@ def _transition_time(times: np.ndarray, vu: np.ndarray, t_i: float) -> float | N
         if vu[j - 1] < 0 <= vu[j]:
             f = -vu[j - 1] / (vu[j] - vu[j - 1])
             return float(times[j - 1] + f * (times[j] - times[j - 1]))
+    return None
+
+
+def _follow_end(times: np.ndarray, vu: np.ndarray, t_i: float, found: np.ndarray, frac: float = 0.08) -> float | None:
+    """End of the follow-through: after the forward speed peak, when it falls below frac of that peak.
+
+    None if the head is still moving at the last tracked frame (it left the picture or the clip ended).
+    """
+    idx = np.where((times >= t_i) & np.isfinite(vu))[0]
+    if idx.size < 4:
+        return None
+    sp = np.abs(vu[idx])
+    k = int(np.argmax(sp))
+    thr = frac * sp[k]
+    for j in range(k + 1, len(idx)):
+        if sp[j] < thr:
+            t0, t1 = times[idx[j - 1]], times[idx[j]]
+            s0, s1 = sp[j - 1], sp[j]
+            return float(t0 + (s0 - thr) / (s0 - s1) * (t1 - t0)) if s0 != s1 else float(t1)
     return None
 
 
@@ -287,6 +311,7 @@ def _confidence(res: StrokeResult, cfg: AnalysisConfig, times: np.ndarray, t_i: 
         "ball_speed": ball * (0.6 + 0.4 * fps_factor),
         "strike": coverage * (1.0 if res.strike_side_known else 0.5) * (1.0 if launch else 0.5),
         "tempo": (0.9 if res.tempo_back_s is not None and res.tempo_down_s is not None else 0.0) * (0.5 + 0.5 * fps_factor),
+        "tempo_forward": (0.8 if res.tempo_forward_s is not None else 0.0) * (0.5 + 0.5 * fps_factor),
         "length": coverage if res.back_in is not None else 0.0,
     }
     return {k: float(min(1.0, max(0.0, v))) for k, v in conf.items()}

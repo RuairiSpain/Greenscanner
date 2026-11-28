@@ -48,7 +48,8 @@ def test_scores_and_ratings():
     res = analyze_frames(frames, AnalysisConfig(fps=120.0))
     sc = score_stroke(res)
     assert sc["face"]["score"] > 80 and sc["path"]["score"] > 80
-    assert sc["tempo"]["score"] > 70          # about 2:1
+    assert sc["rhythm"]["score"] > 70         # about 2:1
+    assert res.tempo_ratio is not None and res.backswing_ratio == pytest.approx(2.0, abs=0.3)
     loose = score_stroke(res, Targets(face_deg_zero_at=0.5))
     assert loose["face"]["score"] < sc["face"]["score"]
 

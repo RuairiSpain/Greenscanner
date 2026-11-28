@@ -24,16 +24,18 @@ All values come from the frames. Positive angles mean "to the right of the targe
 | Smash factor | Ball speed divided by putter speed |
 | Strike position | Where on the face the ball was hit, in mm, positive toward the toe |
 | Face rotation at top | Face angle at the top of the backswing minus the angle at impact |
-| Tempo | Backswing time and downswing time (top of backswing to impact), in seconds |
+| Tempo | Backswing time and forward time (top of backswing to the end of the follow-through), in seconds, and their ratio, as PuttMotion shows it |
+| Backswing : downswing | Backswing time over downswing time to impact. The 2:1 rhythm ratio that scoring targets |
 | Back / follow | Distance the head travels back from, and forward past, its position at impact, measured along the target line |
 
 ## Beyond a single stroke
 
 - **Confidence.** Every metric carries a 0 to 1 heuristic confidence from how much evidence was seen: head frames around impact, ball detections and their scatter, frame rate. Low values are flagged on the tile. It is not a statistical interval.
-- **Scores.** Tempo (against a 2:1 target), face, path, face-to-path and strike are scored 0 to 100 with a rating word. Targets are configurable (`Targets`) and are starting points, not tour data.
-- **Sessions.** Save putts to a session (made, missed, distance) and see per-metric mean, spread, min/max and trend per putt, a dot plot per metric, and make rate by distance. The CLI takes `--session file.json [--made|--missed] [--distance-ft N]` and `--summary file.json`; the app keeps sessions in a JSON file on the device.
+- **Scores.** Rhythm (backswing : downswing against a 2:1 target), face, path, face-to-path and strike are scored 0 to 100 with a rating word. The targets are adjustable (the Targets screen in the app, `--backswing-ratio`, `--face-zero-at` and friends in the CLI) and are starting points, not tour data.
+- **Sessions.** The app saves every analysed putt to the current session automatically; mark it made, missed or remove it afterwards. A session shows per-metric mean, spread, min/max and trend per putt, a dot plot per metric, and make rate by distance. The CLI takes `--session file.json [--made|--missed] [--distance-ft N]` and `--summary file.json`; the app keeps sessions in a JSON file on the device.
 - **Replay.** The app plays the clip at 0.1x to 1x with the head path drawn on it; the CLI writes the same with `--overlay out.mp4`.
-- **Metronome.** The app clicks start, top and impact with an adjustable backswing:downswing ratio. It uses system sounds, so there is some latency.
+- **Metronome.** The app clicks start, top and impact with an adjustable backswing:downswing ratio. The whole cycle is one looping audio buffer, so the clicks are sample-accurate; the on-screen lights can lag by a few tens of milliseconds.
+- **Scope.** This is a stroke analyser. Rounds, strokes gained and course data are deliberately out of scope.
 
 ## How it works
 

@@ -23,6 +23,7 @@ def check(res, truth, *, face=0.8, path=1.2, ball_dir=1.0, strike=4.0, speed=0.0
     assert res.ball_speed_mph == pytest.approx(truth.ball_speed_mph, rel=speed + 0.02)
     assert res.tempo_back_s == pytest.approx(truth.tempo_back_s, abs=tempo)
     assert res.tempo_down_s == pytest.approx(truth.tempo_down_s, abs=tempo)
+    assert res.tempo_forward_s == pytest.approx(truth.tempo_forward_s, abs=0.07)
     assert res.back_in == pytest.approx(truth.back_in, abs=length)
     assert res.follow_in == pytest.approx(truth.follow_in, abs=length)
 

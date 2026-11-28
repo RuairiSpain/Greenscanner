@@ -129,6 +129,27 @@ final class FeatureTests: XCTestCase {
         return (StrokeAnalyzer.analyze(frames: frames, config: AnalysisConfig(fps: s.fps)), truth)
     }
 
+    func testTempoIsBackOverForward() {
+        let (r, t) = analyse()
+        XCTAssertNotNil(r.tempoForwardS)
+        XCTAssertGreaterThan(r.tempoForwardS ?? 0, r.tempoDownS ?? .infinity)
+        XCTAssertEqual(r.backswingRatio ?? .nan, t.tempoBackS / t.tempoDownS, accuracy: 0.2)
+        XCTAssertEqual(r.tempoRatio ?? .nan, (r.tempoBackS ?? 0) / (r.tempoForwardS ?? 1), accuracy: 1e-9)
+    }
+
+    @MainActor
+    func testTargetsPersist() {
+        let defaults = UserDefaults(suiteName: "targets-\(UUID().uuidString)")!
+        let store = TargetsStore(defaults: defaults)
+        store.targets.faceZeroAt = 5
+        store.targets.backswingRatio = 2.2
+        let again = TargetsStore(defaults: defaults)
+        XCTAssertEqual(again.targets.faceZeroAt, 5)
+        XCTAssertEqual(again.targets.backswingRatio, 2.2)
+        again.reset()
+        XCTAssertEqual(again.targets, Targets())
+    }
+
     func testFaceRotationAtTop() {
         let (r, _) = analyse()
         XCTAssertEqual(r.faceRotationTopDeg ?? .nan, -3.65, accuracy: 1.0)
@@ -151,7 +172,10 @@ final class FeatureTests: XCTestCase {
         r.faceDeg = 0; r.pathDeg = 0; r.tempoBackS = 0.4; r.tempoDownS = 0.2
         let s = Scoring.score(r)
         XCTAssertEqual(s["face"]?.score ?? 0, 100, accuracy: 0.01)
-        XCTAssertEqual(s["tempo"]?.score ?? 0, 100, accuracy: 0.01)
+        XCTAssertEqual(s["rhythm"]?.score ?? 0, 100, accuracy: 0.01)
+        var loose = Targets(); loose.faceZeroAt = 6
+        r.faceDeg = 3
+        XCTAssertEqual(Scoring.score(r, targets: loose)["face"]?.score ?? 0, 50, accuracy: 0.01)
         r.faceDeg = 3
         XCTAssertEqual(Scoring.score(r)["face"]?.score ?? -1, 0, accuracy: 0.01)
     }
@@ -182,5 +206,23 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(reloaded.sessions.count, 1)
         XCTAssertEqual(reloaded.sessions[0].putts.first?.faceDeg, 1.5)
         XCTAssertEqual(reloaded.sessions[0].putts.first?.made, true)
+    }
+}
+
+final class MetronomeTests: XCTestCase {
+    func testCycleHasThreeClicksAtTheRightTimes() {
+        let rate = 44100.0
+        let s = StrokeMetronome.cycleSamples(total: 1.2, ratio: 2, pause: 1, sampleRate: rate)
+        XCTAssertEqual(s.count, Int(2.2 * rate))
+        // Backswing 0.8 s, downswing 0.4 s: clicks at 0, 0.8 and 1.2 s.
+        func energy(at t: Double) -> Float {
+            let start = Int(t * rate)
+            return s[start..<(start + 1000)].reduce(0) { $0 + abs($1) }
+        }
+        XCTAssertGreaterThan(energy(at: 0.0), 1)
+        XCTAssertGreaterThan(energy(at: 0.8), 1)
+        XCTAssertGreaterThan(energy(at: 1.2), 1)
+        XCTAssertEqual(energy(at: 0.4), 0, accuracy: 1e-6)
+        XCTAssertEqual(energy(at: 1.8), 0, accuracy: 1e-6)
     }
 }

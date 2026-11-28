@@ -32,6 +32,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--distance-ft", type=float, help="with --session: putt distance in feet")
     ap.add_argument("--tag", help="with --session: free label, e.g. the putter used")
     ap.add_argument("--summary", metavar="FILE.json", help="print the summary of a session file and exit")
+    g = ap.add_argument_group("score targets (defaults are starting points, not tour data)")
+    g.add_argument("--backswing-ratio", type=float, default=2.0, help="target backswing:downswing ratio (default 2.0)")
+    g.add_argument("--backswing-tolerance", type=float, default=1.0, help="ratio error that scores 0 (default 1.0)")
+    g.add_argument("--face-zero-at", type=float, default=3.0, help="|face| degrees that score 0 (default 3)")
+    g.add_argument("--path-zero-at", type=float, default=4.0, help="|path| degrees that score 0 (default 4)")
+    g.add_argument("--face-to-path-zero-at", type=float, default=3.0)
+    g.add_argument("--strike-zero-at", type=float, default=15.0, help="|strike| mm that score 0 (default 15)")
     ap.add_argument("--json", help="write the full result, including time series, to this file")
     ap.add_argument("--csv", help="write the per-frame series to this file")
     args = ap.parse_args(argv)
@@ -68,7 +75,11 @@ def main(argv: list[str] | None = None) -> int:
         fps=fps, target_angle_deg=args.target_angle, right_handed=not args.left_handed,
         ball=tuple(args.ball) if args.ball else None, px_per_in=args.px_per_in, background=background)
     res = analyze_frames(frames, cfg)
-    print(summary(res))
+    from .scoring import Targets
+    targets = Targets(backswing_ratio=args.backswing_ratio, backswing_tolerance=args.backswing_tolerance,
+                      face_deg_zero_at=args.face_zero_at, path_deg_zero_at=args.path_zero_at,
+                      face_to_path_zero_at=args.face_to_path_zero_at, strike_mm_zero_at=args.strike_zero_at)
+    print(summary(res, targets))
     if args.overlay:
         from .report import render_overlay
         from .video import write_rgb

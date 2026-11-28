@@ -47,7 +47,8 @@ class StrokeResult:
     px_per_in: float
     impact_time_s: float | None = None          # seconds from clip start
     tempo_back_s: float | None = None
-    tempo_down_s: float | None = None
+    tempo_down_s: float | None = None            # top of backswing to impact
+    tempo_forward_s: float | None = None         # top of backswing to the end of the follow-through
     back_in: float | None = None
     follow_in: float | None = None
     face_deg: float | None = None                # at impact, + aimed right of target line
@@ -64,6 +65,14 @@ class StrokeResult:
 
     @property
     def tempo_ratio(self) -> float | None:
+        """Backswing time divided by forward-swing time (top to end of follow-through), as PuttMotion shows it."""
+        if self.tempo_back_s and self.tempo_forward_s:
+            return self.tempo_back_s / self.tempo_forward_s
+        return None
+
+    @property
+    def backswing_ratio(self) -> float | None:
+        """Backswing time divided by downswing time to impact: the 2:1 rhythm ratio coaches talk about."""
         if self.tempo_back_s and self.tempo_down_s:
             return self.tempo_back_s / self.tempo_down_s
         return None
@@ -89,7 +98,9 @@ class StrokeResult:
             "impact_time_s": r(self.impact_time_s, 4),
             "tempo_back_s": r(self.tempo_back_s, 3),
             "tempo_down_s": r(self.tempo_down_s, 3),
+            "tempo_forward_s": r(self.tempo_forward_s, 3),
             "tempo_ratio": r(self.tempo_ratio),
+            "backswing_ratio": r(self.backswing_ratio),
             "back_in": r(self.back_in),
             "follow_in": r(self.follow_in),
             "face_deg": r(self.face_deg),

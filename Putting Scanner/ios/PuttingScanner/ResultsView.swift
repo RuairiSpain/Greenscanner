@@ -4,7 +4,7 @@ import SwiftUI
 struct ResultsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var store: SessionStore
-    @State private var savedMessage: String?
+    @EnvironmentObject var targetsStore: TargetsStore
 
     var body: some View {
         if let r = model.result {
@@ -18,16 +18,8 @@ struct ResultsView: View {
                             Label("Replay", systemImage: "play.rectangle").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
-                        Menu {
-                            Button("Save, not scored") { save(r, made: nil) }
-                            Button("Save as made") { save(r, made: true) }
-                            Button("Save as missed") { save(r, made: false) }
-                        } label: {
-                            Label("Save to session", systemImage: "tray.and.arrow.down").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
                     }
-                    if let savedMessage { Text(savedMessage).font(.footnote).foregroundStyle(.green) }
+                    madeControl
                     if let s = r.series {
                         SpeedChart(series: s, units: model.units)
                         PathChart(series: s, units: model.units)
@@ -49,10 +41,12 @@ struct ResultsView: View {
 
     private func metricGrid(_ r: StrokeResult) -> some View {
         let u = model.units
-        let tempo = (r.tempoBackS != nil && r.tempoDownS != nil)
-            ? String(format: "%.2f/%.2f", r.tempoBackS!, r.tempoDownS!) : "–"
+        let tempo = (r.tempoBackS != nil && r.tempoForwardS != nil)
+            ? String(format: "%.2f/%.2f", r.tempoBackS!, r.tempoForwardS!) : "–"
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            Tile(title: "TEMPO", value: tempo, unit: "s", note: r.tempoRatio.map { String(format: "%.2f : 1", $0) })
+            Tile(title: "TEMPO", value: tempo, unit: "s", note: r.tempoRatio.map { String(format: "back ÷ forward %.2f", $0) })
+            Tile(title: "BACK : DOWN", value: Fmt.value(r.backswingRatio, digits: 2), unit: ": 1",
+                 note: r.tempoDownS.map { String(format: "down %.2f s", $0) })
             Tile(title: "BACK", value: u.length(r.backIn), unit: u.lengthUnit)
             Tile(title: "FOLLOW", value: u.length(r.followIn), unit: u.lengthUnit)
             Tile(title: "PUTTER", value: u.speed(r.putterSpeedMph), unit: u.speedUnit)
@@ -76,9 +70,9 @@ struct ResultsView: View {
     }
 
     private func scoreSection(_ r: StrokeResult) -> some View {
-        let scores = Scoring.score(r)
-        let order = ["tempo", "face", "path", "face_to_path", "strike"]
-        let titles = ["tempo": "Tempo (2:1 target)", "face": "Face at impact", "path": "Path",
+        let scores = Scoring.score(r, targets: targetsStore.targets)
+        let order = ["rhythm", "face", "path", "face_to_path", "strike"]
+        let titles = ["rhythm": "Rhythm (back : down)", "face": "Face at impact", "path": "Path",
                       "face_to_path": "Face to path", "strike": "Strike"]
         return GroupBox("Scores") {
             VStack(spacing: 8) {
@@ -98,9 +92,29 @@ struct ResultsView: View {
         }
     }
 
-    private func save(_ r: StrokeResult, made: Bool?) {
-        store.add(Putt(result: r, made: made))
-        savedMessage = "Saved to \(store.current?.name ?? "session")."
+    /// The putt was saved automatically; this marks it made or missed, or removes it from the session.
+    @ViewBuilder private var madeControl: some View {
+        if let last = model.lastPutt,
+           let session = store.sessions.first(where: { $0.id == last.sessionID }),
+           let putt = session.putts.first(where: { $0.id == last.puttID }) {
+            GroupBox("Saved to \(session.name)") {
+                VStack(spacing: 8) {
+                    Picker("Result", selection: Binding(
+                        get: { putt.made == true ? 1 : putt.made == false ? 2 : 0 },
+                        set: { store.setMade($0 == 1 ? true : $0 == 2 ? false : nil, puttID: last.puttID, sessionID: last.sessionID) })) {
+                        Text("Not scored").tag(0)
+                        Text("Made").tag(1)
+                        Text("Missed").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    Button("Remove from session", role: .destructive) {
+                        store.deletePutt(last.puttID, sessionID: last.sessionID)
+                        model.lastPutt = nil
+                    }
+                    .font(.footnote)
+                }
+            }
+        }
     }
 
     private func warnings(_ r: StrokeResult) -> some View {

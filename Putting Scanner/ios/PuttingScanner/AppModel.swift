@@ -32,6 +32,9 @@ final class AppModel: ObservableObject {
     @Published var detectedBall: Ball?
     @Published var targetAngleDeg = 0.0
     @Published var rightHanded = true
+    /// The putt saved automatically after the last analysis, so it can be marked made or missed.
+    @Published var lastPutt: (puttID: UUID, sessionID: UUID)?
+    weak var store: SessionStore?
     @AppStorage("units") var units: UnitPreference = .imperial
 
     func load(url: URL) {
@@ -89,6 +92,12 @@ final class AppModel: ObservableObject {
                 StrokeAnalyzer.analyze(frames: frames, config: config)
             }.value
             self.result = result
+            self.lastPutt = nil
+            if result.putterSpeedMph != nil, let store = self.store {
+                let putt = Putt(result: result)
+                store.add(putt)
+                if let session = store.current { self.lastPutt = (putt.id, session.id) }
+            }
             self.phase = result.putterSpeedMph == nil ? .failed(result.warnings.joined(separator: "\n")) : .results
         }
     }

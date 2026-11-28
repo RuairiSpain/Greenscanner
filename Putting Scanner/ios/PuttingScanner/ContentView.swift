@@ -116,6 +116,10 @@ struct HomeView: View {
                         Label("Metronome", systemImage: "metronome").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered).controlSize(.large)
+                    NavigationLink(destination: SettingsView()) {
+                        Label("Targets", systemImage: "slider.horizontal.3").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
                 }
 
                 Picker("Units", selection: $model.units) {

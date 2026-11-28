@@ -14,6 +14,7 @@ struct Putt: Codable, Identifiable, Equatable {
     var putterSpeedMph: Double?
     var ballSpeedMph: Double?
     var tempoRatio: Double?
+    var backswingRatio: Double?
     var backIn: Double?
     var followIn: Double?
     var strikeOffsetMm: Double?
@@ -23,7 +24,7 @@ struct Putt: Codable, Identifiable, Equatable {
         self.made = made; self.distanceFt = distanceFt; self.tag = tag
         faceDeg = r.faceDeg; pathDeg = r.pathDeg; faceToPathDeg = r.faceToPathDeg
         ballDirDeg = r.ballDirDeg; putterSpeedMph = r.putterSpeedMph; ballSpeedMph = r.ballSpeedMph
-        tempoRatio = r.tempoRatio; backIn = r.backIn; followIn = r.followIn
+        tempoRatio = r.tempoRatio; backswingRatio = r.backswingRatio; backIn = r.backIn; followIn = r.followIn
         strikeOffsetMm = r.strikeOffsetMm; faceRotationTopDeg = r.faceRotationTopDeg
     }
 }
@@ -59,7 +60,8 @@ struct Session: Codable, Identifiable, Equatable {
         ("ball_dir", "Ball direction", "°", { $0.ballDirDeg }),
         ("putter_speed", "Putter speed", "mph", { $0.putterSpeedMph }),
         ("ball_speed", "Ball speed", "mph", { $0.ballSpeedMph }),
-        ("tempo", "Tempo ratio", ":1", { $0.tempoRatio }),
+        ("backswing_ratio", "Backswing : down", ":1", { $0.backswingRatio }),
+        ("tempo", "Tempo (back ÷ forward)", "", { $0.tempoRatio }),
         ("back", "Backswing", "in", { $0.backIn }),
         ("follow", "Follow-through", "in", { $0.followIn }),
         ("strike", "Strike (+ toe)", "mm", { $0.strikeOffsetMm }),
